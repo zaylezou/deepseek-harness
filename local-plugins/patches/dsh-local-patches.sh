@@ -16,18 +16,13 @@
 # anchors are gone (upstream moved: fix the patcher, never guess). The installer
 # then refuses to report success instead of shipping a half-patched plugin.
 #
-# dsh-webui-auth (0.3.6):
-#   fallback-seat.py     DSH 0.2.2 turned webServer.fallback into a Fetch
-#                        resource ({ resource }); 0.3.6 still calls it as a
-#                        function, so the token exchange 500s. Also drops the
-#                        loopback-only check on the core token exchange, which
-#                        can never be satisfied behind a reverse proxy.
-#   crosssite-bridge.py  The core's own browser cookie is SameSite=Strict and the
-#                        core's Sec-Fetch-Site fence answers 403 before any
-#                        cookie check, so an entry from another app/site lands on
-#                        the plain-text 401 (or bounces 302/303 until
-#                        ERR_TOO_MANY_REDIRECTS). The bridge page replaces the
-#                        302 with a same-site navigation.
+# dsh-webui-auth — patches retired with the 0.3.6 -> 0.4.2 upgrade:
+#   0.4.0+ targets DSH >=0.3.0-rc.1 through the public connection.authentication,
+#   webserver/request, and webserver/upgrade APIs. 0.3.6's private route-table
+#   hijack needed fallback-seat.py and crosssite-bridge.py; 0.4.2 has neither
+#   the old fallback seat nor the old gate, so those patchers were deliberately
+#   removed from this registry during the 0.3.0-rc.5 upgrade. The patcher files
+#   stay in the tree as history for rolling back to the <=0.2.x profile only.
 #
 # dsh-restart-anywhere — NOT registered since 0.2.0-local.1.
 #   Upstream 0.1.7 needed root-agents.py because DSH 0.2.2 replaced
@@ -47,17 +42,14 @@
 #                        credentials, cache) is untouched.
 
 LOCAL_PATCH_FILES=(
-  'dsh-webui-auth/index.js'
   'dsh-web-api-balance/client.js'
 )
 
 LOCAL_PATCH_PATCHERS=(
-  'dsh-webui-auth/fallback-seat.py dsh-webui-auth/crosssite-bridge.py'
   'dsh-web-api-balance/sidebar-row.py'
 )
 
 LOCAL_PATCH_MARKERS=(
-  'coreTokenExchange: peer-independent dsh-webui-auth-crosssite-bridge'
   'LOCAL_PATCH_SIDEBAR_BALANCE_ROW'
 )
 
