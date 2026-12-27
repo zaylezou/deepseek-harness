@@ -121,6 +121,10 @@ step "mirroring profile $PROFILE"
 cp "$PROFILE/package.json" "$TRIAL_PROFILE/package.json" || exit 1
 [ -f "$PROFILE/cordis.patch.yml" ] && cp "$PROFILE/cordis.patch.yml" "$TRIAL_PROFILE/cordis.patch.yml"
 [ -f "$PROFILE/pnpm-lock.yaml" ] && cp "$PROFILE/pnpm-lock.yaml" "$TRIAL_PROFILE/pnpm-lock.yaml"
+# Exact-version exemptions are independent profile state, not composition: the
+# trial install must see them too, or it rejects a plugin the real profile has
+# already authorized. (Without this the version gate cannot be exercised.)
+[ -f "$PROFILE/compatibility.json" ] && cp "$PROFILE/compatibility.json" "$TRIAL_PROFILE/compatibility.json"
 # node_modules is deliberately NOT copied: pnpm resolves `link:` dependencies
 # through relative symlinks that break in a new directory, and a copied tree
 # also makes pnpm switch stores. A fresh install plus the local-patch carry-over
